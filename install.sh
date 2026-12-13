@@ -52,6 +52,13 @@ while (($#)); do
     shift
 done
 
+# If --optional was used alone (no --yes, no --force, no --dry-run),
+# show the TUI and exit immediately — don’t run the full install.
+if [ "$OPTIONAL" = 1 ] && [ "$ASSUME_YES" = 0 ] && [ "$DRY_RUN" = 0 ]; then
+    tui_optional_menu
+    exit 0
+fi
+
 say() { printf '%s\n' "$*"; }
 
 ask() {
