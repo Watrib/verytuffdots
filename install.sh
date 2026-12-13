@@ -13,6 +13,7 @@ ASSUME_YES=0
 FORCE=0
 DRY_RUN=0
 MONOCHROME="ask"
+AUDIO="ask"
 CHECK_PACKAGES=1
 MISSING_PKGS=()
 
@@ -21,13 +22,16 @@ usage() {
 Usage: ./install.sh [options]
 
 Options:
-  -y, --yes            Answer yes to prompts (packages + monochrome patch)
-  -f, --force          Replace an existing ~/.config/inir/config.json
-  -n, --dry-run        Show what would happen, change nothing
-      --monochrome     Apply the optional monochrome icon patch
-      --no-monochrome  Skip the optional monochrome icon patch
-      --no-packages    Do not check/install packages
-  -h, --help           Show this help
+  -y, --yes              Answer yes to prompts (packages + monochrome patch)
+  -f, --force            Replace an existing ~/.config/inir/config.json
+  -n, --dry-run          Show what would happen, change nothing
+      --optional         Show a TUI to optionally install monochrome icons
+                       and the audio route guard (space to select, then OK)
+      --monochrome       Apply the optional monochrome icon patch (without TUI)
+      --no-monochrome    Skip the optional monochrome icon patch
+      --no-audio         Skip the audio route guard installation
+      --no-packages      Do not check/install packages
+  -h, --help             Show this help
 
 The iNiR shell itself is not installed by this script. See packages.txt.
 EOF
@@ -38,9 +42,10 @@ while (($#)); do
         -y|--yes) ASSUME_YES=1 ;;
         -f|--force) FORCE=1 ;;
         -n|--dry-run) DRY_RUN=1 ;;
+        --optional) OPTIONAL=1 ;;
         --monochrome) MONOCHROME=yes ;;
         --no-monochrome) MONOCHROME=no ;;
-        --no-packages) CHECK_PACKAGES=0 ;;
+        --no-audio) AUDIO=no ;;
         -h|--help) usage; exit 0 ;;
         *) printf 'Unknown option: %s\n\n' "$1" >&2; usage; exit 2 ;;
     esac
@@ -245,29 +250,108 @@ maybe_monochrome() {
         say "       after installing iNiR: ./inir/install-monochrome-icons.sh"
         return 0
     fi
-    local apply="$MONOCHROME"
-    if [ "$apply" = ask ]; then
+    if [ "$MONOCHROME" = ask ]; then
         if ask "Apply the optional monochrome icon patch to iNiR iRiS? [Y/n]" y; then
-            apply=yes
+            MONOCHROME=yes
         else
-            apply=no
+            MONOCHROME=no
         fi
     fi
-    if [ "$apply" != yes ]; then
+    if [ "$MONOCHROME" = yes ]; then
+        if [ "$DRY_RUN" = 1 ]; then
+            say "  [dry-run] bash $REPO_DIR/inir/install-monochrome-icons.sh --yes"
+            return 0
+        fi
+        bash "$REPO_DIR/inir/install-monochrome-icons.sh" --yes
+    else
         say "  skip monochrome icons (optional)"
-        return 0
     fi
-    if [ "$DRY_RUN" = 1 ]; then
-        say "  [dry-run] bash $REPO_DIR/inir/install-monochrome-icons.sh --yes"
-        return 0
-    fi
-    bash "$REPO_DIR/inir/install-monochrome-icons.sh" --yes
 }
 
-printf 'verytuffdots installer\n'
-printf '  repo: %s\n' "$REPO_DIR"
-printf '  home: %s\n' "$HOME"
-printf '  backups: %s\n\n' "$BACKUP_ROOT"
+maybe_audio() {
+    if [ "$AUDIO" = ask ]; then
+        if ask "Install the audio route guard systemd user service? [Y/n]" y; then
+            AUDIO=yes
+        else
+            AUDIO=no
+        fi
+    fi
+    if [ "$AUDIO" = yes ]; then
+        if [ "$DRY_RUN" = 1 ]; then
+            say "  [dry-run] copy audio-route-guard files and enable systemd service"
+            return 0
+        fi
+        say "  copy audio-route-guard.sh -> $HOME/.local/bin/"
+        [ "$DRY_RUN" = 1 ] || cp -f "$REPO_DIR/local/bin/audio-route-guard.sh" "$HOME/.local/bin/"
+        chmod +x "$HOME/.local/bin/audio-route-guard.sh"
+
+        say "  enable systemd user service"
+        [ "$DRY_RUN" = 1 ] || {
+            local svc="$HOME/.config/systemd/user/audio-route-guard.service"
+            cp -f "$REPO_DIR/config/systemd/user/audio-route-guard.service" "$svc"
+            systemctl --user daemon-reload >/dev/null 2>&1
+            systemctl --user enable audio-route-guard.service >/dev/null 2>&1
+        }
+    else
+        say "  skip audio route guard (optional)"
+    fi
+}
+
+tui_optional_menu() {
+    # Show a whiptail checklist for monochrome + audio.
+    # Returns two space-separated flags via stdout: "monochrome audio" or "monochrome" or "audio" or ""
+    local result
+    result=$(whiptail --title "verytuffdots optional components" \
+        --checklist "Use SPACE to select, then press OK:" 20 70 10 \
+        "monochrome" "Apply monochrome iRiS icon patch" \
+        "audio"     "Install audio route guard systemd service" \
+        3>&1 1>&2 2>&3 3>/dev/null) || {
+        # User pressed Cancel/Escape — just continue without optional stuff
+        MONOCHROME=no
+        AUDIO=no
+        return 0
+    }
+
+    # whiptail --checklist outputs selected tags separated by newlines, each line like "TAG on"
+    # or "TAG off". We need to parse them.
+    local chosen=""
+    if [ -n "$result" ]; then
+        # Each selected tag appears as "TAG on" on its own line
+        chosen=$(echo "$result" | grep "^.*on$" | sed 's/ on$//g' | tr '\n' ' ' | sed 's/ $//')
+    fi
+
+    if [ -n "$chosen" ]; then
+        # Set the globals based on what was selected
+        for tag in $chosen; do
+            case "$tag" in
+                monochrome) MONOCHROME=yes ;;
+                audio)      AUDIO=yes ;;
+            esac
+        done
+    else
+        # Nothing selected
+        MONOCHROME=no
+        AUDIO=no
+    fi
+}
+
+# ── Main ──
+
+# Handle --optional with TUI
+if [ "$OPTIONAL" = 1 ]; then
+    tui_optional_menu
+fi
+
+# Handle --monochrome / --no-monochrome overrides (when not using --optional)
+if [ "$MONOCHROME" = yes ] || [ "$MONOCHROME" = no ]; then
+    # Just set the flag; the later logic will use it
+    :
+fi
+
+# Handle --no-audio override
+if [ "$AUDIO" = no ]; then
+    AUDIO=no
+fi
 
 check_packages
 
@@ -292,21 +376,9 @@ printf '\nShell integration\n'
 add_bash
 add_fish
 
-printf '\nMonochrome icons (optional)\n'
+printf '\nOptional components\n'
 maybe_monochrome
-
-printf '\nAudio route guard\n'
-say "  copy audio-route-guard.sh -> $HOME/.local/bin/"
-[ "$DRY_RUN" = 1 ] || cp -f "$REPO_DIR/local/bin/audio-route-guard.sh" "$HOME/.local/bin/"
-chmod +x "$HOME/.local/bin/audio-route-guard.sh"
-
-say "  enable systemd user service"
-[ "$DRY_RUN" = 1 ] || {
-    local svc="$HOME/.config/systemd/user/audio-route-guard.service"
-    cp -f "$REPO_DIR/config/systemd/user/audio-route-guard.service" "$svc"
-    systemctl --user daemon-reload >/dev/null 2>&1
-    systemctl --user enable audio-route-guard.service >/dev/null 2>&1
-}
+maybe_audio
 
 printf '\nDone.\n\n'
 if ((${#MISSING_PKGS[@]})); then

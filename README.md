@@ -52,6 +52,9 @@ Useful flags:
 ./install.sh --force             # replace an existing iNiR config.json
 ./install.sh --yes               # answer yes to prompts (packages + patch)
 ./install.sh --dry-run           # show what would happen
+./install.sh --optional          # show a TUI to optionally install
+                                   monochrome icons and the audio route guard
+                                   (space to select, then OK)
 ```
 
 ## iNiR is required
