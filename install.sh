@@ -329,6 +329,13 @@ if ((${#MISSING_PKGS[@]})); then
     say 'Install them before using these dots.'
     printf '\n'
 fi
+
+# Remind to restart iNiR if it's already running
+if command -v inir >/dev/null 2>&1; then
+    say "If iNiR is already running, re-run it so the new config takes effect:"
+    say "  inir restart"
+fi
+
 cat <<'EOF'
 The iNiR shell itself is NOT installed by this script. Install it with:
 
