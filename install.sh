@@ -83,18 +83,14 @@ backup_path() {
     fi
 }
 
-link_file() {
+copy_config() {
     local src="$1" dest="$2"
     [ -e "$src" ] || { say "  missing source: $src" >&2; return 1; }
-    if [ -L "$dest" ] && [ "$(readlink -f "$dest")" = "$(readlink -f "$src")" ]; then
-        say "  ok $dest"
-        return 0
-    fi
-    say "  link $dest -> $src"
+    say "  copy $dest -> $src"
     [ "$DRY_RUN" = 1 ] && return 0
     backup_path "$dest"
     mkdir -p "$(dirname "$dest")"
-    ln -sfn "$src" "$dest"
+    cp -f "$src" "$dest"
 }
 
 copy_file() {
@@ -158,7 +154,7 @@ install_inir_config() {
     else
         copy_file "config/inir/config.json" "$dest" "s|/home/watrib|$HOME|g"
     fi
-    link_file "config/inir/plugins/fastfetch.json" \
+    copy_config "config/inir/plugins/fastfetch.json" \
         "$HOME/.config/inir/plugins/fastfetch.json"
 }
 
@@ -303,10 +299,10 @@ printf '  backups: %s\n\n' "$BACKUP_ROOT"
 check_packages
 
 printf '\nConfigs\n'
-link_file "config/alacritty/alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
-link_file "config/eza/theme.yml" "$HOME/.config/eza/theme.yml"
-link_file "config/starship.toml" "$HOME/.config/starship.toml"
-link_file "config/Kvantum/kvantum.kvconfig" "$HOME/.config/Kvantum/kvantum.kvconfig"
+copy_config "config/alacritty/alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
+copy_config "config/eza/theme.yml" "$HOME/.config/eza/theme.yml"
+copy_config "config/starship.toml" "$HOME/.config/starship.toml"
+copy_config "config/Kvantum/kvantum.kvconfig" "$HOME/.config/Kvantum/kvantum.kvconfig"
 install_inir_config
 
 printf '\nLocal share\n'
