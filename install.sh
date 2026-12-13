@@ -295,6 +295,19 @@ add_fish
 printf '\nMonochrome icons (optional)\n'
 maybe_monochrome
 
+printf '\nAudio route guard\n'
+say "  copy audio-route-guard.sh -> $HOME/.local/bin/"
+[ "$DRY_RUN" = 1 ] || cp -f "$REPO_DIR/local/bin/audio-route-guard.sh" "$HOME/.local/bin/"
+chmod +x "$HOME/.local/bin/audio-route-guard.sh"
+
+say "  enable systemd user service"
+[ "$DRY_RUN" = 1 ] || {
+    local svc="$HOME/.config/systemd/user/audio-route-guard.service"
+    cp -f "$REPO_DIR/config/systemd/user/audio-route-guard.service" "$svc"
+    systemctl --user daemon-reload >/dev/null 2>&1
+    systemctl --user enable audio-route-guard.service >/dev/null 2>&1
+}
+
 printf '\nDone.\n\n'
 if ((${#MISSING_PKGS[@]})); then
     printf 'Still missing packages: %s\n' "${MISSING_PKGS[*]}"

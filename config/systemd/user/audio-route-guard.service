@@ -1,0 +1,13 @@
+[Unit]
+Description=Keep built-in audio on the best available output port
+After=pipewire.service pipewire-pulse.service wireplumber.service
+Wants=pipewire.service wireplumber.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/audio-route-guard.sh
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

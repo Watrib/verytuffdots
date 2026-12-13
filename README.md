@@ -104,6 +104,34 @@ Apply it only after iNiR has installed the iRiS plugin.
   `yet-another-monochrome-icon-set` icon theme (installed by iNiR) and the
   Iosevka Nerd Font family (large; install it yourself if you want it).
 
+## Audio route guard
+
+A systemd user service that keeps the built-in analog sink on the best
+available output port, re‑registers the default sink if WirePlumber loses it,
+and clears stale mutes that WirePlumber applies when it restores a muted route.
+
+It is installed by `install.sh` (or by copying the files manually):
+
+```bash
+# already in the repo; install.sh does this for you:
+./install.sh
+# or manually:
+cp config/systemd/user/audio-route-guard.service ~/.config/systemd/user/
+cp local/bin/audio-route-guard.sh ~/.local/bin/
+chmod +x ~/.local/bin/audio-route-guard.sh
+systemctl --user daemon-reload
+systemctl --user enable audio-route-guard.service
+```
+
+The service is `After=pipewire.service pipewire-pulse.service wireplumber.service`
+and `Wants=pipewire.service wireplumber.service`. It runs as a oneshot loop
+that re‑applies the guard logic every ~10 seconds and also reacts to PipeWire
+card/server events.
+
+- Script: `~/.local/bin/audio-route-guard.sh`
+- Service: `~/.config/systemd/user/audio-route-guard.service`
+- Enabled via: `systemctl --user enable audio-route-guard.service`
+
 ## Credits
 
 - Dotfiles and configuration: Watrib.
