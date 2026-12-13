@@ -1,0 +1,93 @@
+# Grey monochrome theme for eza (matches the starship prompt, a touch darker)
+filekinds:
+  normal: { foreground: "#8a8a8a" }
+  directory: { foreground: "#a0a0a0", bold: true }
+  symlink: { foreground: "#6e6e6e", italic: true }
+  pipe: { foreground: "#5a5a5a" }
+  block_device: { foreground: "#6e6e6e", bold: true }
+  char_device: { foreground: "#6e6e6e", bold: true }
+  socket: { foreground: "#6e6e6e" }
+  special: { foreground: "#6e6e6e" }
+  executable: { foreground: "#b0b0b0", bold: true }
+  mount_point: { foreground: "#5a5a5a", bold: true }
+
+perms:
+  user_read: { foreground: "#b0b0b0" }
+  user_write: { foreground: "#b0b0b0" }
+  user_execute_file: { foreground: "#b0b0b0" }
+  user_execute_other: { foreground: "#b0b0b0" }
+  group_read: { foreground: "#8a8a8a" }
+  group_write: { foreground: "#8a8a8a" }
+  group_execute: { foreground: "#8a8a8a" }
+  other_read: { foreground: "#6e6e6e" }
+  other_write: { foreground: "#6e6e6e" }
+  other_execute: { foreground: "#6e6e6e" }
+  special_user_file: { foreground: "#b0b0b0" }
+  special_other: { foreground: "#6e6e6e" }
+  attribute: { foreground: "#5a5a5a" }
+
+size:
+  major: { foreground: "#8a8a8a" }
+  minor: { foreground: "#6e6e6e" }
+  number_byte: { foreground: "#b0b0b0" }
+  number_kilo: { foreground: "#b0b0b0" }
+  number_mega: { foreground: "#b0b0b0" }
+  number_giga: { foreground: "#b0b0b0" }
+  number_huge: { foreground: "#b0b0b0" }
+  unit_byte: { foreground: "#8a8a8a" }
+  unit_kilo: { foreground: "#8a8a8a" }
+  unit_mega: { foreground: "#8a8a8a" }
+  unit_giga: { foreground: "#8a8a8a" }
+  unit_huge: { foreground: "#8a8a8a" }
+
+users:
+  user_you: { foreground: "#b0b0b0", bold: true }
+  user_root: { foreground: "#b0b0b0", bold: true }
+  user_other: { foreground: "#8a8a8a" }
+  group_yours: { foreground: "#8a8a8a" }
+  group_root: { foreground: "#a0a0a0" }
+  group_other: { foreground: "#6e6e6e" }
+
+links:
+  normal: { foreground: "#6e6e6e", italic: true }
+  multi_link_file: { foreground: "#6e6e6e", italic: true }
+
+git:
+  new: { foreground: "#b0b0b0" }
+  modified: { foreground: "#a0a0a0" }
+  deleted: { foreground: "#6e6e6e" }
+  renamed: { foreground: "#a0a0a0" }
+  typechange: { foreground: "#a0a0a0" }
+  ignored: { foreground: "#5a5a5a" }
+  conflicted: { foreground: "#b0b0b0", bold: true }
+
+git_repo:
+  branch_main: { foreground: "#a0a0a0" }
+  branch_other: { foreground: "#8a8a8a" }
+  git_clean: { foreground: "#8a8a8a" }
+  git_dirty: { foreground: "#a0a0a0" }
+
+file_type:
+  image: { foreground: "#8a8a8a" }
+  video: { foreground: "#8a8a8a" }
+  music: { foreground: "#8a8a8a" }
+  lossless: { foreground: "#8a8a8a" }
+  crypto: { foreground: "#8a8a8a" }
+  document: { foreground: "#8a8a8a" }
+  compressed: { foreground: "#8a8a8a" }
+  temp: { foreground: "#5a5a5a" }
+  compiled: { foreground: "#8a8a8a" }
+  build: { foreground: "#8a8a8a" }
+  source: { foreground: "#8a8a8a" }
+
+date: { foreground: "#8a8a8a" }
+inode: { foreground: "#8a8a8a" }
+blocks: { foreground: "#8a8a8a" }
+header: { foreground: "#a0a0a0", bold: true }
+octal: { foreground: "#8a8a8a" }
+flags: { foreground: "#8a8a8a" }
+punctuation: { foreground: "#8a8a8a" }
+symlink_path: { foreground: "#6e6e6e" }
+control_char: { foreground: "#5a5a5a" }
+broken_symlink: { foreground: "#6e6e6e" }
+broken_path_overlay: { foreground: "#6e6e6e", underline: true }

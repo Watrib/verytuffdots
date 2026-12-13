@@ -1,0 +1,6 @@
+# Editor / patch leftovers
+*.bak
+*.orig
+*.rej
+*~
+.DS_Store

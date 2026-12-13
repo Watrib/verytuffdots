@@ -1,0 +1,736 @@
+diff -ruN a/bar/island/IslandBarZones.qml b/bar/island/IslandBarZones.qml
+--- a/bar/island/IslandBarZones.qml	2026-12-13 04:07:41.800549153 +0000
++++ b/bar/island/IslandBarZones.qml	2026-12-13 21:21:48.243613367 +0000
+@@ -751,7 +751,7 @@
+                             radius: IrisStyle.capsule(height)
+                             color: button.containsMouse ? IrisStyle.fillHover : "transparent"
+                         }
+-                        SmartAppIcon {
++                        IrisAppIcon {
+                             anchors.centerIn: parent
+                             icon: IrisPieces.appIcon(button.modelData.appId)
+                             fallback: "application-x-executable"
+@@ -955,7 +955,7 @@
+             implicitWidth: !current.window ? 0 : zones.vertical ? zones.pieceSize
+                 : current.pad * 2 + current.iconSize + (label.text.length > 0 ? Math.round(8 * zones.d) + Math.min(current.maxTitle, label.implicitWidth) : 0)
+             implicitHeight: !current.window ? 0 : zones.vertical ? zones.pieceSize : zones.pieceSize
+-            SmartAppIcon {
++            IrisAppIcon {
+                 id: icon
+                 x: zones.vertical ? Math.round((parent.width - width) / 2) : current.pad
+                 anchors.verticalCenter: parent.verticalCenter
+diff -ruN a/bar/island/IslandDesktopPage.qml b/bar/island/IslandDesktopPage.qml
+--- a/bar/island/IslandDesktopPage.qml	2026-12-13 04:07:41.802549178 +0000
++++ b/bar/island/IslandDesktopPage.qml	2026-12-13 21:21:48.248028503 +0000
+@@ -599,7 +599,7 @@
+                     iconSize: 22 * IrisStyle.density
+                     color: IrisStyle.textTertiary
+                 }
+-                SmartAppIcon {
++                IrisAppIcon {
+                     visible: page.focusedWindow !== null
+                     anchors.centerIn: parent
+                     icon: IrisPieces.appIcon(page.focusedWindow?.app_id ?? "")
+diff -ruN a/bar/island/IslandMediaPage.qml b/bar/island/IslandMediaPage.qml
+--- a/bar/island/IslandMediaPage.qml	2026-12-13 04:07:41.806019638 +0000
++++ b/bar/island/IslandMediaPage.qml	2026-12-13 21:28:20.423153690 +0000
+@@ -1,6 +1,7 @@
+ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
++import QtQuick.Effects
+ import QtQuick.Layouts
+ import QtQuick.Shapes
+ import Quickshell
+@@ -160,6 +161,14 @@
+             decodeWidth: Math.round(26 * IrisStyle.density)
+             decodeHeight: decodeWidth
+             source: page.appIcon
++            // The player's mark, not the cover it is playing: the cover stays in its own colours.
++            layer.enabled: true
++            layer.smooth: true
++            layer.effect: MultiEffect {
++                saturation: 0.0
++                colorization: 1.0
++                colorizationColor: IrisStyle.text
++            }
+             TapHandler {
+                 cursorShape: Qt.PointingHandCursor
+                 onTapped: if (page.shownPlayer?.canRaise) page.shownPlayer.raise()
+diff -ruN a/bar/island/IslandWorkspaces.qml b/bar/island/IslandWorkspaces.qml
+--- a/bar/island/IslandWorkspaces.qml	2026-12-13 04:07:41.808138787 +0000
++++ b/bar/island/IslandWorkspaces.qml	2026-12-13 21:21:48.252273105 +0000
+@@ -95,7 +95,7 @@
+                             iconSize: 22 * strip.d
+                             color: IrisStyle.textTertiary
+                         }
+-                        SmartAppIcon {
++                        IrisAppIcon {
+                             visible: card.apps.length === 1
+                             anchors.centerIn: parent
+                             icon: IrisPieces.appIcon(card.apps[0] ?? "")
+@@ -109,7 +109,7 @@
+                             spacing: Math.round(2 * strip.d)
+                             Repeater {
+                                 model: card.apps.length > 1 ? card.apps : []
+-                                SmartAppIcon {
++                                IrisAppIcon {
+                                     required property var modelData
+                                     icon: IrisPieces.appIcon(modelData)
+                                     fallback: "application-x-executable"
+diff -ruN a/closeConfirm/IrisCloseConfirmContent.qml b/closeConfirm/IrisCloseConfirmContent.qml
+--- a/closeConfirm/IrisCloseConfirmContent.qml	2026-12-13 04:07:41.820044084 +0000
++++ b/closeConfirm/IrisCloseConfirmContent.qml	2026-12-13 21:21:48.236557148 +0000
+@@ -64,7 +64,7 @@
+             anchors.rightMargin: 20 * IrisStyle.density
+             spacing: 0
+ 
+-            SmartAppIcon {
++            IrisAppIcon {
+                 Layout.alignment: Qt.AlignHCenter
+                 icon: IrisPieces.appIcon(root.appId)
+                 fallback: "application-x-executable"
+diff -ruN a/components/IrisAppIcon.qml b/components/IrisAppIcon.qml
+--- a/components/IrisAppIcon.qml	1970-01-01 00:00:00.000000000 +0000
++++ b/components/IrisAppIcon.qml	2026-12-13 21:24:21.678044516 +0000
+@@ -0,0 +1,36 @@
++pragma ComponentBehavior: Bound
++
++import QtQuick
++import QtQuick.Effects
++import qs.modules.common.widgets
++import qs.modules.iris.style
++
++// An application icon wearing the iRiS ink: the artwork is desaturated and tinted with the active foreground colour so
++// every launcher, dock, strip and notice reads as one family. Covers, wallpapers and window previews never pass here.
++Item {
++    id: root
++
++    property string icon: ""
++    property string fallback: "application-x-executable"
++    property int iconSize: 24
++    property alias implicitSize: root.iconSize
++    property color tint: IrisStyle.text
++
++    implicitWidth: root.iconSize
++    implicitHeight: root.iconSize
++
++    SmartAppIcon {
++        anchors.fill: parent
++        icon: root.icon
++        fallback: root.fallback
++        iconSize: root.iconSize
++
++        layer.enabled: true
++        layer.smooth: true
++        layer.effect: MultiEffect {
++            saturation: 0.0
++            colorization: 1.0
++            colorizationColor: root.tint
++        }
++    }
++}
+diff -ruN a/components/IrisArtwork.qml b/components/IrisArtwork.qml
+--- a/components/IrisArtwork.qml	2026-12-13 04:07:41.820518732 +0000
++++ b/components/IrisArtwork.qml	2026-12-13 21:24:21.700701777 +0000
+@@ -54,6 +54,14 @@
+         visible: root.bare && root.appIcon.length > 0
+         implicitSize: Math.round(root.width * 0.62)
+         source: root.appIcon.length > 0 ? Quickshell.iconPath(root.appIcon, "audio-x-generic") : ""
++        // The stand-in is an application icon: it wears the ink like the rest. Cover art itself is left untouched.
++        layer.enabled: true
++        layer.smooth: true
++        layer.effect: MultiEffect {
++            saturation: 0.0
++            colorization: 1.0
++            colorizationColor: IrisStyle.text
++        }
+     }
+     MaterialSymbol {
+         anchors.centerIn: parent
+diff -ruN a/components/IrisBubbleFace.qml b/components/IrisBubbleFace.qml
+--- a/components/IrisBubbleFace.qml	2026-12-13 04:07:41.821323963 +0000
++++ b/components/IrisBubbleFace.qml	2026-12-13 21:21:48.312280403 +0000
+@@ -470,7 +470,7 @@
+         Component {
+             id: appBody
+             Item {
+-                SmartAppIcon {
++                IrisAppIcon {
+                     visible: root.kind === "app"
+                     anchors.centerIn: parent
+                     icon: IrisPieces.appIcon(root.appId)
+diff -ruN a/components/IrisColumnStrip.qml b/components/IrisColumnStrip.qml
+--- a/components/IrisColumnStrip.qml	2026-12-13 04:07:41.824205705 +0000
++++ b/components/IrisColumnStrip.qml	2026-12-13 21:21:48.303877230 +0000
+@@ -161,7 +161,7 @@
+                         Row {
+                             anchors.centerIn: parent
+                             spacing: Math.round(6 * root.d)
+-                            SmartAppIcon {
++                            IrisAppIcon {
+                                 anchors.verticalCenter: parent.verticalCenter
+                                 icon: IrisPieces.appIcon(String(tileTap.window.app_id ?? ""))
+                                 fallback: "application-x-executable"
+diff -ruN a/components/IrisDesktopMenu.qml b/components/IrisDesktopMenu.qml
+--- a/components/IrisDesktopMenu.qml	2026-12-13 04:07:41.826840569 +0000
++++ b/components/IrisDesktopMenu.qml	2026-12-13 21:24:21.694044489 +0000
+@@ -1,6 +1,7 @@
+ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
++import QtQuick.Effects
+ import QtQuick.Layouts
+ import Quickshell
+ import Quickshell.Wayland
+@@ -380,6 +381,13 @@
+                                     visible: String(row.modelData?.image ?? "").length > 0
+                                     implicitSize: Math.round((root.compact ? 20 : 24) * root.d)
+                                     source: String(row.modelData?.image ?? "")
++                                    layer.enabled: true
++                                    layer.smooth: true
++                                    layer.effect: MultiEffect {
++                                        saturation: 0.0
++                                        colorization: 1.0
++                                        colorizationColor: IrisStyle.text
++                                    }
+                                 }
+                                 ColumnLayout {
+                                     Layout.fillWidth: true
+@@ -619,6 +627,13 @@
+                                             visible: String(row.modelData?.image ?? "").length > 0
+                                             implicitSize: Math.round((root.compact ? 14 : 16) * root.d)
+                                             source: String(row.modelData?.image ?? "")
++                                            layer.enabled: true
++                                            layer.smooth: true
++                                            layer.effect: MultiEffect {
++                                                saturation: 0.0
++                                                colorization: 1.0
++                                                colorizationColor: IrisStyle.text
++                                            }
+                                         }
+                                     }
+                                     IrisText {
+diff -ruN a/components/IrisNotificationIcon.qml b/components/IrisNotificationIcon.qml
+--- a/components/IrisNotificationIcon.qml	2026-12-13 04:07:41.843335462 +0000
++++ b/components/IrisNotificationIcon.qml	2026-12-13 21:24:21.682804182 +0000
+@@ -2,6 +2,7 @@
+ 
+ import QtQuick
+ import Quickshell.Widgets
++import QtQuick.Effects
+ import qs.services
+ import qs.modules.common.widgets
+ import qs.modules.iris.style
+@@ -86,7 +87,7 @@
+         x: root.hasImage ? root.width - identity.extent + Math.round(root.width * 0.1) : 0
+         y: root.hasImage ? root.height - identity.extent + Math.round(root.height * 0.1) : 0
+ 
+-        SmartAppIcon {
++        IrisAppIcon {
+             anchors.fill: parent
+             visible: root.resolvedIcon.length > 0 && !root.iconFile
+             icon: root.iconFile ? "" : root.resolvedIcon
+@@ -98,6 +99,14 @@
+             visible: root.iconFile && status === Image.Ready
+             source: root.iconFile ? (root.resolvedIcon.startsWith("/") ? "file://" + root.resolvedIcon : root.resolvedIcon) : ""
+             fillMode: Image.PreserveAspectFit
++            // A notice's app icon, not its artwork: it wears the ink like the identity glyph beside it.
++            layer.enabled: true
++            layer.smooth: true
++            layer.effect: MultiEffect {
++                saturation: 0.0
++                colorization: 1.0
++                colorizationColor: IrisStyle.text
++            }
+         }
+         // A Design may print the notice's own mark (AIRISU: a pictogram plate); what it stands for stays the engine's.
+         IrisSkin {
+diff -ruN a/components/IrisTrayIcon.qml b/components/IrisTrayIcon.qml
+--- a/components/IrisTrayIcon.qml	2026-12-13 04:07:41.855958335 +0000
++++ b/components/IrisTrayIcon.qml	2026-12-13 21:24:21.687138383 +0000
+@@ -5,13 +5,16 @@
+ import Quickshell.Widgets
+ import qs.modules.iris.style
+ 
+-// A tray icon. Monochrome glyphs are drawn white for a dark bar; on a light surface they turn to ink, the way a
+-// template image does, and coloured icons stay as they are.
++// A tray icon, always in the iRiS ink: desaturated and tinted with the active foreground colour, template glyphs and
++// full-colour application icons alike, so the strip reads as one family on either scheme.
+ IconImage {
+     id: root
+ 
+-    readonly property bool template: /mono|symbolic|panel|-light|_light|white/i.test(String(root.source))
+-
+-    layer.enabled: IrisStyle.light && root.template
+-    layer.effect: MultiEffect { brightness: -1 }
++    layer.enabled: true
++    layer.smooth: true
++    layer.effect: MultiEffect {
++        saturation: 0.0
++        colorization: 1.0
++        colorizationColor: IrisStyle.text
++    }
+ }
+diff -ruN a/components/qmldir b/components/qmldir
+--- a/components/qmldir	2026-12-13 04:07:41.859046512 +0000
++++ b/components/qmldir	2026-12-13 21:21:47.843972892 +0000
+@@ -8,6 +8,7 @@
+ IrisSlider 1.0 IrisSlider.qml
+ IrisField 1.0 IrisField.qml
+ IrisArtwork 1.0 IrisArtwork.qml
++IrisAppIcon 1.0 IrisAppIcon.qml
+ IrisMarquee 1.0 IrisMarquee.qml
+ IrisMediaCard 1.0 IrisMediaCard.qml
+ IrisPlayerChips 1.0 IrisPlayerChips.qml
+diff -ruN a/dock/IrisDock.qml b/dock/IrisDock.qml
+--- a/dock/IrisDock.qml	2026-12-13 04:07:41.870550024 +0000
++++ b/dock/IrisDock.qml	2026-12-13 21:21:48.271168318 +0000
+@@ -900,7 +900,7 @@
+                                         void (host?.x + host?.y + host?.width + host?.height + appButton.x + appButton.y + appButton.width + appButton.height)
+                                         return host ? host.mapToItem(appSlot, appButton.iconCentre.x, appButton.iconCentre.y) : Qt.point(appSlot.width / 2, appSlot.height / 2)
+                                     }
+-                                    SmartAppIcon {
++                                    IrisAppIcon {
+                                         id: appIcon
+                                         property real hoverLift: !root.magnify && (appButton.hovered || appSlot.held) && !appButton.skinned ? 2 * root.d : 0
+                                         Behavior on hoverLift { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+@@ -918,7 +918,7 @@
+                                         // The bubble leaves from and lands on this very square: a swap, no fade, or the slot blinks empty.
+                                         opacity: appSlot.carried ? 0 : 1
+                                     }
+-                                    SmartAppIcon {
++                                    IrisAppIcon {
+                                         id: largeIcon
+                                         visible: root.magnify && appSlot.grow > 0.02
+                                         width: iconSize
+@@ -1288,7 +1288,7 @@
+                                 Layout.leftMargin: 6 * root.d
+                                 Layout.rightMargin: 2 * root.d
+                                 spacing: 8 * root.d
+-                                SmartAppIcon {
++                                IrisAppIcon {
+                                     icon: IrisPieces.appIcon(menu.app?.appId ?? "")
+                                     fallback: "application-x-executable"
+                                     iconSize: Math.round(18 * root.d)
+@@ -1417,7 +1417,7 @@
+                                                         }
+                                                     }
+                                                 }
+-                                                SmartAppIcon {
++                                                IrisAppIcon {
+                                                     anchors.centerIn: parent
+                                                     anchors.verticalCenterOffset: Math.round(5 * root.d)
+                                                     icon: IrisPieces.appIcon(menu.app?.appId ?? "")
+diff -ruN a/orbit/IrisOrbit.qml b/orbit/IrisOrbit.qml
+--- a/orbit/IrisOrbit.qml	2026-12-13 04:07:41.990881392 +0000
++++ b/orbit/IrisOrbit.qml	2026-12-13 21:21:48.203187900 +0000
+@@ -783,7 +783,7 @@
+                             Row {
+                                 width: parent.width
+                                 spacing: Math.round(6 * root.d)
+-                                SmartAppIcon {
++                                IrisAppIcon {
+                                     anchors.verticalCenter: parent.verticalCenter
+                                     icon: IrisPieces.appIcon(String(actions.subject?.app_id ?? ""))
+                                     fallback: "application-x-executable"
+diff -ruN a/orbit/IrisOrbitThumb.qml b/orbit/IrisOrbitThumb.qml
+--- a/orbit/IrisOrbitThumb.qml	2026-12-13 04:07:41.992400259 +0000
++++ b/orbit/IrisOrbitThumb.qml	2026-12-13 21:21:48.198332571 +0000
+@@ -83,7 +83,7 @@
+             active: IrisState.orbitOpen && root.previews
+             opacity: root.minimised ? 0.55 : 1
+         }
+-        SmartAppIcon {
++        IrisAppIcon {
+             anchors.centerIn: parent
+             icon: IrisPieces.appIcon(root.appId)
+             fallback: "application-x-executable"
+@@ -113,7 +113,7 @@
+                 anchors.bottom: parent.bottom
+                 anchors.bottomMargin: Math.round(6 * root.d)
+                 spacing: Math.round(6 * root.d)
+-                SmartAppIcon {
++                IrisAppIcon {
+                     anchors.verticalCenter: parent.verticalCenter
+                     icon: IrisPieces.appIcon(root.appId)
+                     fallback: "application-x-executable"
+@@ -138,7 +138,7 @@
+         }
+     }
+ 
+-    SmartAppIcon {
++    IrisAppIcon {
+         visible: root.shelved
+         x: Math.round((root.width - width) / 2)
+         y: Math.round(root.height - height / 2)
+diff -ruN a/palette/IrisPalette.qml b/palette/IrisPalette.qml
+--- a/palette/IrisPalette.qml	2026-12-13 04:07:41.996551592 +0000
++++ b/palette/IrisPalette.qml	2026-12-13 21:21:48.164708950 +0000
+@@ -705,7 +705,7 @@
+                                             opacity: tile.chosen ? 1 : 0
+                                             Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                                         }
+-                                        SmartAppIcon {
++                                        IrisAppIcon {
+                                             id: tileIcon
+                                             anchors.horizontalCenter: parent.horizontalCenter
+                                             y: 12 * stage.d
+@@ -1099,7 +1099,7 @@
+                                                         Loader {
+                                                             anchors.fill: parent
+                                                             active: result.modelData?.iconType === LauncherSearchResult.IconType.System
+-                                                            sourceComponent: SmartAppIcon {
++                                                            sourceComponent: IrisAppIcon {
+                                                                 icon: result.modelData?.iconName ?? "application-x-executable"
+                                                                 fallback: "application-x-executable"
+                                                                 iconSize: lead.size
+diff -ruN a/preview/IrisScreenPreview.qml b/preview/IrisScreenPreview.qml
+--- a/preview/IrisScreenPreview.qml	2026-12-13 04:07:42.003606575 +0000
++++ b/preview/IrisScreenPreview.qml	2026-12-13 21:21:48.227389635 +0000
+@@ -472,7 +472,7 @@
+                 // toplevel that closed meanwhile (closing the Settings window crashed the shell, 2026-10-21).
+                 Repeater {
+                     model: root.apps.slice(0, parent.fits).map(app => String(app.appId))
+-                    SmartAppIcon {
++                    IrisAppIcon {
+                         required property string modelData
+                         icon: IrisPieces.appIcon(modelData)
+                         fallback: "application-x-executable"
+diff -ruN a/preview/IrisTargetPreview.qml b/preview/IrisTargetPreview.qml
+--- a/preview/IrisTargetPreview.qml	2026-12-13 04:07:42.006885729 +0000
++++ b/preview/IrisTargetPreview.qml	2026-12-13 21:21:48.232027906 +0000
+@@ -243,7 +243,7 @@
+                         required property var modelData
+                         width: dockPlate.parent.icon
+                         height: width
+-                        SmartAppIcon { anchors.fill: parent; implicitSize: parent.width; icon: IrisPieces.appIcon(parent.modelData?.appId ?? "") }
++                        IrisAppIcon { anchors.fill: parent; implicitSize: parent.width; icon: IrisPieces.appIcon(parent.modelData?.appId ?? "") }
+                     }
+                 }
+             }
+diff -ruN a/preview/scenes/CardsScene.qml b/preview/scenes/CardsScene.qml
+--- a/preview/scenes/CardsScene.qml	2026-12-13 04:07:42.015352889 +0000
++++ b/preview/scenes/CardsScene.qml	2026-12-13 21:21:48.219911133 +0000
+@@ -85,7 +85,7 @@
+                     required property int index
+                     Layout.fillWidth: true
+                     spacing: Math.round(10 * cardRoot.d)
+-                    SmartAppIcon { implicitSize: Math.round(20 * cardRoot.d); icon: IrisPieces.appIcon(parent.modelData.appId); fallback: "application-x-executable" }
++                    IrisAppIcon { implicitSize: Math.round(20 * cardRoot.d); icon: IrisPieces.appIcon(parent.modelData.appId); fallback: "application-x-executable" }
+                     Level { value: parent.index === 0 ? 0.8 : 0.45 }
+                 }
+             }
+diff -ruN a/preview/scenes/DockScene.qml b/preview/scenes/DockScene.qml
+--- a/preview/scenes/DockScene.qml	2026-12-13 04:07:42.018972104 +0000
++++ b/preview/scenes/DockScene.qml	2026-12-13 21:21:48.211671377 +0000
+@@ -219,7 +219,7 @@
+                     color: IrisStyle.fill
+                     MaterialSymbol { anchors.centerIn: parent; text: "apps"; iconSize: Math.round(dockRoot.icon * 0.5); color: IrisStyle.text }
+                 }
+-                SmartAppIcon {
++                IrisAppIcon {
+                     anchors.fill: parent
+                     visible: dockIcon.modelData.launcher !== true
+                     implicitSize: parent.width
+diff -ruN a/preview/scenes/SpotlightScene.qml b/preview/scenes/SpotlightScene.qml
+--- a/preview/scenes/SpotlightScene.qml	2026-12-13 04:07:42.039935319 +0000
++++ b/preview/scenes/SpotlightScene.qml	2026-12-13 21:21:48.216209909 +0000
+@@ -130,7 +130,7 @@
+                                 font.pixelSize: Math.round((IrisStyle.typeMeta) / Math.max(1, IrisStyle.typeScale))
+                                 font.weight: IrisStyle.weight(Font.DemiBold)
+                             }
+-                            SmartAppIcon { implicitSize: Math.round(24 * spotRoot.d); icon: IrisPieces.appIcon(hit.app?.appId ?? ""); fallback: "application-x-executable" }
++                            IrisAppIcon { implicitSize: Math.round(24 * spotRoot.d); icon: IrisPieces.appIcon(hit.app?.appId ?? ""); fallback: "application-x-executable" }
+                             IrisText { font.pixelSize: Math.round((voiceSize) / Math.max(1, IrisStyle.typeScale));
+                                 Layout.fillWidth: true
+                                 text: DesktopEntries.heuristicLookup(hit.app?.appId ?? "")?.name ?? String(hit.app?.appId ?? Translation.tr("Result"))
+diff -ruN a/preview/scenes/TrayScene.qml b/preview/scenes/TrayScene.qml
+--- a/preview/scenes/TrayScene.qml	2026-12-13 04:07:42.043329358 +0000
++++ b/preview/scenes/TrayScene.qml	2026-12-13 21:22:08.628028704 +0000
+@@ -45,7 +45,7 @@
+                         width: Math.round(48 * trayRoot.d); height: width
+                         radius: IrisStyle.iconRadius(width)
+                         color: IrisStyle.fillQuiet
+-                        IconImage { anchors.centerIn: parent; implicitSize: Math.round(26 * trayRoot.d); source: trayEntry.modelData ? TrayService.getSafeIcon(trayEntry.modelData) : "" }
++                        IrisTrayIcon { anchors.centerIn: parent; implicitSize: Math.round(26 * trayRoot.d); source: trayEntry.modelData ? TrayService.getSafeIcon(trayEntry.modelData) : "" }
+                     }
+                     IrisText {
+                         visible: trayRoot.labels
+diff -ruN a/settings/IrisAutostartList.qml b/settings/IrisAutostartList.qml
+--- a/settings/IrisAutostartList.qml	2026-12-13 04:07:42.102497248 +0000
++++ b/settings/IrisAutostartList.qml	2026-12-13 21:27:33.224431800 +0000
+@@ -1,6 +1,7 @@
+ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
++import QtQuick.Effects
+ import QtQuick.Layouts
+ import qs.services
+ import qs.modules.common
+@@ -211,6 +212,13 @@
+                 source: piece.modelData.icon
+                 fillMode: Image.PreserveAspectFit
+                 visible: piece.modelData.icon.length > 0 && icon.status === Image.Ready
++                layer.enabled: true
++                layer.smooth: true
++                layer.effect: MultiEffect {
++                    saturation: 0.0
++                    colorization: 1.0
++                    colorizationColor: IrisStyle.text
++                }
+             }
+             IrisSquircle {
+                 plain: IrisStyle.settingsPlainMarks
+@@ -316,6 +324,13 @@
+                 source: row.iconSource
+                 fillMode: Image.PreserveAspectFit
+                 visible: row.iconSource.length > 0 && rowIcon.status === Image.Ready
++                layer.enabled: true
++                layer.smooth: true
++                layer.effect: MultiEffect {
++                    saturation: 0.0
++                    colorization: 1.0
++                    colorizationColor: IrisStyle.text
++                }
+             }
+             MaterialSymbol {
+                 anchors.centerIn: parent
+diff -ruN a/settings/IrisDockPinned.qml b/settings/IrisDockPinned.qml
+--- a/settings/IrisDockPinned.qml	2026-12-13 04:07:42.108942574 +0000
++++ b/settings/IrisDockPinned.qml	2026-12-13 21:27:33.202197896 +0000
+@@ -1,6 +1,7 @@
+ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
++import QtQuick.Effects
+ import Quickshell
+ import qs.services
+ import qs.modules.common
+@@ -153,6 +154,13 @@
+                 source: row.who.icon
+                 fillMode: Image.PreserveAspectFit
+                 opacity: row.who.installed ? 1 : 0.45
++                layer.enabled: true
++                layer.smooth: true
++                layer.effect: MultiEffect {
++                    saturation: 0.0
++                    colorization: 1.0
++                    colorizationColor: IrisStyle.text
++                }
+             }
+             IrisText {
+                 anchors.left: mark.right
+diff -ruN a/settings/IrisNotificationApps.qml b/settings/IrisNotificationApps.qml
+--- a/settings/IrisNotificationApps.qml	2026-12-13 04:07:42.117421942 +0000
++++ b/settings/IrisNotificationApps.qml	2026-12-13 21:27:33.195231321 +0000
+@@ -1,6 +1,7 @@
+ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
++import QtQuick.Effects
+ import QtQuick.Layouts
+ import Quickshell
+ import qs.services
+@@ -88,6 +89,13 @@
+                 source: appRow.modelData.icon
+                 fillMode: Image.PreserveAspectFit
+                 opacity: root.modeOf(appRow.modelData.key) === "never" ? 0.45 : 1
++                layer.enabled: true
++                layer.smooth: true
++                layer.effect: MultiEffect {
++                    saturation: 0.0
++                    colorization: 1.0
++                    colorizationColor: IrisStyle.text
++                }
+             }
+             ColumnLayout {
+                 anchors.left: mark.right
+diff -ruN a/settings/IrisSoundApps.qml b/settings/IrisSoundApps.qml
+--- a/settings/IrisSoundApps.qml	2026-12-13 04:07:42.170567295 +0000
++++ b/settings/IrisSoundApps.qml	2026-12-13 21:27:33.209576010 +0000
+@@ -1,6 +1,7 @@
+ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
++import QtQuick.Effects
+ import QtQuick.Layouts
+ import Quickshell
+ import qs.services
+@@ -59,6 +60,13 @@
+                 source: stream.modelData ? MprisController.streamIconSource(stream.modelData, "audio-x-generic") : ""
+                 fillMode: Image.PreserveAspectFit
+                 opacity: stream.muted ? 0.45 : 1
++                layer.enabled: true
++                layer.smooth: true
++                layer.effect: MultiEffect {
++                    saturation: 0.0
++                    colorization: 1.0
++                    colorizationColor: IrisStyle.text
++                }
+             }
+             IrisText {
+                 anchors.left: mark.right
+diff -ruN a/settings/IrisWindowRuleSketch.qml b/settings/IrisWindowRuleSketch.qml
+--- a/settings/IrisWindowRuleSketch.qml	2026-12-13 04:07:42.186022284 +0000
++++ b/settings/IrisWindowRuleSketch.qml	2026-12-13 21:28:05.281341475 +0000
+@@ -1,6 +1,7 @@
+ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
++import QtQuick.Effects
+ import qs
+ import qs.services
+ import qs.modules.common
+@@ -128,6 +129,13 @@
+                     source: root.icon
+                     visible: root.icon.length > 0
+                     asynchronous: true
++                    layer.enabled: true
++                    layer.smooth: true
++                    layer.effect: MultiEffect {
++                        saturation: 0.0
++                        colorization: 1.0
++                        colorizationColor: IrisStyle.text
++                    }
+                 }
+             }
+ 
+diff -ruN a/settings/IrisWindowRules.qml b/settings/IrisWindowRules.qml
+--- a/settings/IrisWindowRules.qml	2026-12-13 04:07:42.187155786 +0000
++++ b/settings/IrisWindowRules.qml	2026-12-13 21:27:33.217600013 +0000
+@@ -1,6 +1,7 @@
+ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
++import QtQuick.Effects
+ import QtQuick.Layouts
+ import Quickshell
+ import qs.services
+@@ -247,6 +248,13 @@
+                 sourceSize: Qt.size(width * 2, height * 2)
+                 source: piece.glyph.length === 0 ? root.iconOf(piece.app) : ""
+                 asynchronous: true
++                layer.enabled: true
++                layer.smooth: true
++                layer.effect: MultiEffect {
++                    saturation: 0.0
++                    colorization: 1.0
++                    colorizationColor: IrisStyle.text
++                }
+             }
+             MaterialSymbol {
+                 anchors.centerIn: parent
+diff -ruN a/sidebar/IrisSidebarSection.qml b/sidebar/IrisSidebarSection.qml
+--- a/sidebar/IrisSidebarSection.qml	2026-12-13 04:07:42.206413563 +0000
++++ b/sidebar/IrisSidebarSection.qml	2026-12-13 21:27:42.449345335 +0000
+@@ -1,6 +1,7 @@
+ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
++import QtQuick.Effects
+ import QtQuick.Controls as QQC
+ import QtQuick.Controls
+ import QtQuick.Layouts
+@@ -1342,6 +1343,13 @@
+                             width: Math.round(22 * root.d)
+                             height: width
+                             source: modelData ? MprisController.streamIconSource(modelData, "audio-x-generic") : ""
++                            layer.enabled: true
++                            layer.smooth: true
++                            layer.effect: MultiEffect {
++                                saturation: 0.0
++                                colorization: 1.0
++                                colorizationColor: IrisStyle.text
++                            }
+                         }
+                     }
+                 }
+@@ -1360,6 +1368,13 @@
+                         Layout.preferredHeight: Layout.preferredWidth
+                         source: stream.modelData ? MprisController.streamIconSource(stream.modelData, "audio-x-generic") : ""
+                         opacity: stream.muted ? 0.45 : 1
++                        layer.enabled: true
++                        layer.smooth: true
++                        layer.effect: MultiEffect {
++                            saturation: 0.0
++                            colorization: 1.0
++                            colorizationColor: IrisStyle.text
++                        }
+                     }
+                     ColumnLayout {
+                         Layout.fillWidth: true
+diff -ruN a/widgets/IrisScreenTimeFace.qml b/widgets/IrisScreenTimeFace.qml
+--- a/widgets/IrisScreenTimeFace.qml	2026-12-13 04:07:42.594920312 +0000
++++ b/widgets/IrisScreenTimeFace.qml	2026-12-13 21:21:52.579353026 +0000
+@@ -8,6 +8,7 @@
+ import qs.modules.common
+ import qs.modules.common.widgets
+ import qs.modules.iris.style
++import qs.modules.iris.components
+ import qs.modules.iris.pieces
+ 
+ IrisWidgetFace {
+@@ -48,7 +49,7 @@
+     }
+     onMovingChanged: if (root.moving) root.revision++
+ 
+-    component AppIcon: SmartAppIcon {
++    component AppIcon: IrisAppIcon {
+         required property var app
+         implicitSize: root.dp(root.small ? 22 : 20)
+         icon: IrisPieces.appIcon(String(app?.originalId ?? app?.id ?? ""))
+diff -ruN a/widgets/NowPlayingPrism.qml b/widgets/NowPlayingPrism.qml
+--- a/widgets/NowPlayingPrism.qml	2026-12-13 04:07:42.630559474 +0000
++++ b/widgets/NowPlayingPrism.qml	2026-12-13 21:28:20.423153690 +0000
+@@ -1,6 +1,7 @@
+ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
++import QtQuick.Effects
+ import Quickshell
+ import qs.services
+ import qs.modules.common.functions
+@@ -159,6 +160,13 @@
+             smooth: true
+             mipmap: true
+             asynchronous: true
++            layer.enabled: true
++            layer.smooth: true
++            layer.effect: MultiEffect {
++                saturation: 0.0
++                colorization: 1.0
++                colorizationColor: IrisStyle.text
++            }
+         }
+         Rectangle {
+             anchors.fill: parent
+diff -ruN a/widgets/prism/PrismScreenTime.qml b/widgets/prism/PrismScreenTime.qml
+--- a/widgets/prism/PrismScreenTime.qml	2026-12-13 04:07:42.662768587 +0000
++++ b/widgets/prism/PrismScreenTime.qml	2026-12-13 21:21:52.586955873 +0000
+@@ -4,6 +4,7 @@
+ import qs.services
+ import qs.modules.common.widgets
+ import qs.modules.iris.style
++import qs.modules.iris.components
+ import qs.modules.iris.pieces
+ import qs.modules.iris.widgets
+ 
+@@ -49,7 +50,7 @@
+     shelf: root.nothing ? root.signal : root.accent
+ 
+     // ── the leader app mark at the trailing end of the pane ──
+-    SmartAppIcon {
++    IrisAppIcon {
+         visible: !root.small && root.counting && root.leader !== null && !root.idle
+         x: root.width - root.inset - width
+         y: Math.round(root.paneMiddle - height / 2)
+@@ -154,7 +155,7 @@
+             width: root.innerWidth
+             height: root.dp(28)
+             y: root.footTop + root.dp(72) + app.index * root.dp(30)
+-            SmartAppIcon {
++            IrisAppIcon {
+                 anchors.verticalCenter: parent.verticalCenter
+                 implicitSize: root.dp(20)
+                 icon: IrisPieces.appIcon(String(app.modelData?.originalId ?? app.modelData?.id ?? ""))

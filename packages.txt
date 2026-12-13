@@ -1,0 +1,60 @@
+verytuffdots — packages
+========================
+
+The iNiR shell is NOT installed by install.sh. Install iNiR first or afterwards:
+
+    git clone https://github.com/snowarch/inir.git
+    cd inir
+    ./setup install
+
+Main project / documentation:
+
+    https://github.com/snowarch/iNiR
+
+The iNiR setup installs most of the stuff the shell needs (niri, quickshell,
+fonts, icon themes, plugins, utilities). Still, you can double-check what is
+missing with:
+
+    inir doctor
+
+The iNiR setup pulls in most of the packages below too; install anything that
+is still missing.
+
+
+Required by these dotfiles
+--------------------------
+
+    alacritty                  terminal            config/alacritty/
+    eza                        ls replacement      config/eza/
+    starship                   prompt              config/starship.toml
+    kvantum                    Qt style engine     config/Kvantum/
+    ttf-jetbrains-mono-nerd    font for Alacritty  (any Nerd Font works)
+    git                        cloning this repo
+
+Arch / CachyOS:
+
+    sudo pacman -S --needed alacritty eza starship kvantum ttf-jetbrains-mono-nerd git
+
+Optional:
+
+    kvantum-qt5                Kvantum for Qt5 apps
+    ttf-iosevka-nerd           if you want the Iosevka Nerd Font family
+
+Debian / Ubuntu (package names differ, for reference):
+
+    sudo apt install alacritty eza starship qt6-style-kvantum fonts-jetbrains-mono git
+
+Fedora:
+
+    sudo dnf install alacritty eza starship kvantum qt6ct fontconfig git
+
+
+Provided by the iNiR setup (do not install by hand)
+---------------------------------------------------
+
+    niri, quickshell, iNiR plugins (ii / waffle / iris / nihil / fastfetch),
+    nerd fonts, yet-another-monochrome-icon-set, matugen, and the rest of the
+    desktop stack.
+
+If `inir doctor` complains about something after the iNiR setup, install what
+it lists and re-run `./install.sh`.
