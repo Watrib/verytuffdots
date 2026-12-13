@@ -22,12 +22,10 @@ usage() {
 Usage: ./install.sh [options]
 
 Options:
-  -y, --yes              Answer yes to prompts (packages + monochrome patch)
+  -y, --yes              Answer yes to all prompts (packages + monochrome patch + audio)
   -f, --force            Replace an existing ~/.config/inir/config.json
   -n, --dry-run          Show what would happen, change nothing
-      --optional         Show a TUI to optionally install monochrome icons
-                       and the audio route guard (space to select, then OK)
-      --monochrome       Apply the optional monochrome icon patch (without TUI)
+      --monochrome       Apply the optional monochrome icon patch (without prompts)
       --no-monochrome    Skip the optional monochrome icon patch
       --no-audio         Skip the audio route guard installation
       --no-packages      Do not check/install packages
@@ -42,7 +40,6 @@ while (($#)); do
         -y|--yes) ASSUME_YES=1 ;;
         -f|--force) FORCE=1 ;;
         -n|--dry-run) DRY_RUN=1 ;;
-        --optional) OPTIONAL=1 ;;
         --monochrome) MONOCHROME=yes ;;
         --no-monochrome) MONOCHROME=no ;;
         --no-audio) AUDIO=no ;;
@@ -51,13 +48,6 @@ while (($#)); do
     esac
     shift
 done
-
-# If --optional was used alone (no --yes, no --force, no --dry-run),
-# show the TUI and exit immediately — don’t run the full install.
-if [ "$OPTIONAL" = 1 ] && [ "$ASSUME_YES" = 0 ] && [ "$DRY_RUN" = 0 ]; then
-    tui_optional_menu
-    exit 0
-fi
 
 say() { printf '%s\n' "$*"; }
 
@@ -76,7 +66,8 @@ ask() {
     reply="${reply:-$default}"
     case "$reply" in
         [Yy]*) return 0 ;;
-        *) return 1 ;;
+        [Nn]*) return 1 ;;
+        *) ask "$prompt" "$default" ;;
     esac
 }
 
@@ -304,61 +295,10 @@ maybe_audio() {
     fi
 }
 
-tui_optional_menu() {
-    # Show a whiptail checklist for monochrome + audio.
-    # Returns two space-separated flags via stdout: "monochrome audio" or "monochrome" or "audio" or ""
-    local result
-    result=$(whiptail --title "verytuffdots optional components" \
-        --checklist "Use SPACE to select, then press OK:" 20 70 10 \
-        "monochrome" "Apply monochrome iRiS icon patch" \
-        "audio"     "Install audio route guard systemd service" \
-        3>&1 1>&2 2>&3 3>/dev/null) || {
-        # User pressed Cancel/Escape — just continue without optional stuff
-        MONOCHROME=no
-        AUDIO=no
-        return 0
-    }
-
-    # whiptail --checklist outputs selected tags separated by newlines, each line like "TAG on"
-    # or "TAG off". We need to parse them.
-    local chosen=""
-    if [ -n "$result" ]; then
-        # Each selected tag appears as "TAG on" on its own line
-        chosen=$(echo "$result" | grep "^.*on$" | sed 's/ on$//g' | tr '\n' ' ' | sed 's/ $//')
-    fi
-
-    if [ -n "$chosen" ]; then
-        # Set the globals based on what was selected
-        for tag in $chosen; do
-            case "$tag" in
-                monochrome) MONOCHROME=yes ;;
-                audio)      AUDIO=yes ;;
-            esac
-        done
-    else
-        # Nothing selected
-        MONOCHROME=no
-        AUDIO=no
-    fi
-}
-
-# ── Main ──
-
-# Handle --optional with TUI
-if [ "$OPTIONAL" = 1 ]; then
-    tui_optional_menu
-fi
-
-# Handle --monochrome / --no-monochrome overrides (when not using --optional)
-if [ "$MONOCHROME" = yes ] || [ "$MONOCHROME" = no ]; then
-    # Just set the flag; the later logic will use it
-    :
-fi
-
-# Handle --no-audio override
-if [ "$AUDIO" = no ]; then
-    AUDIO=no
-fi
+printf 'verytuffdots installer\n'
+printf '  repo: %s\n' "$REPO_DIR"
+printf '  home: %s\n' "$HOME"
+printf '  backups: %s\n\n' "$BACKUP_ROOT"
 
 check_packages
 
