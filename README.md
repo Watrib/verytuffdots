@@ -6,19 +6,19 @@ and tray icon in the iRiS plugin monochrome.
 
 ```
 config/
-  alacritty/alacritty.toml        terminal
-  eza/theme.yml                   grey monochrome eza theme
-  starship.toml                   prompt
-  Kvantum/kvantum.kvconfig        Qt style (MaterialAdw)
-  inir/config.json                iNiR settings (secrets stripped)
-  inir/plugins/fastfetch.json     iNiR fastfetch plugin choice
+  alacritty/alacritty.toml        terminal (copied to ~/.config/alacritty/)
+  eza/theme.yml                   grey monochrome eza theme (copied to ~/.config/eza/)
+  starship.toml                   prompt (copied to ~/.config/starship/)
+  Kvantum/kvantum.kvconfig        Qt style (MaterialAdw) (copied to ~/.config/Kvantum/)
+  inir/config.json                iNiR settings (secrets stripped, copied to ~/.config/inir/)
+  inir/plugins/fastfetch.json     iNiR fastfetch plugin choice (copied to ~/.config/inir/plugins/)
 local/share/
-  color-schemes/                  Qt colour schemes (Darkly, iNiR)
-  applications/                   iNiR desktop entries
+  color-schemes/                  Qt colour schemes (Darkly, iNiR) (copied to ~/.local/share/)
+  applications/                   iNiR desktop entries (copied to ~/.local/share/applications/)
 inir/
   monochrome-icons.patch          optional iRiS icon patch
   install-monochrome-icons.sh     applies / re-applies it after updates
-install.sh                        installs everything above
+install.sh                        installs everything above by copying (not symlinking) configs
 packages.txt                      packages + how to install iNiR
 ```
 
