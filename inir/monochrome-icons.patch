@@ -1,7 +1,7 @@
 diff -ruN a/bar/island/IslandBarZones.qml b/bar/island/IslandBarZones.qml
---- a/bar/island/IslandBarZones.qml	2026-12-13 04:07:41.800549153 +0000
-+++ b/bar/island/IslandBarZones.qml	2026-12-13 21:21:48.243613367 +0000
-@@ -751,7 +751,7 @@
+--- a/bar/island/IslandBarZones.qml	2026-12-14 07:02:31.341802561 +0000
++++ b/bar/island/IslandBarZones.qml	2026-12-14 07:11:39.851726639 +0000
+@@ -765,7 +765,7 @@
                              radius: IrisStyle.capsule(height)
                              color: button.containsMouse ? IrisStyle.fillHover : "transparent"
                          }
@@ -10,7 +10,7 @@ diff -ruN a/bar/island/IslandBarZones.qml b/bar/island/IslandBarZones.qml
                              anchors.centerIn: parent
                              icon: IrisPieces.appIcon(button.modelData.appId)
                              fallback: "application-x-executable"
-@@ -955,7 +955,7 @@
+@@ -985,7 +985,7 @@
              implicitWidth: !current.window ? 0 : zones.vertical ? zones.pieceSize
                  : current.pad * 2 + current.iconSize + (label.text.length > 0 ? Math.round(8 * zones.d) + Math.min(current.maxTitle, label.implicitWidth) : 0)
              implicitHeight: !current.window ? 0 : zones.vertical ? zones.pieceSize : zones.pieceSize
@@ -20,9 +20,9 @@ diff -ruN a/bar/island/IslandBarZones.qml b/bar/island/IslandBarZones.qml
                  x: zones.vertical ? Math.round((parent.width - width) / 2) : current.pad
                  anchors.verticalCenter: parent.verticalCenter
 diff -ruN a/bar/island/IslandDesktopPage.qml b/bar/island/IslandDesktopPage.qml
---- a/bar/island/IslandDesktopPage.qml	2026-12-13 04:07:41.802549178 +0000
-+++ b/bar/island/IslandDesktopPage.qml	2026-12-13 21:21:48.248028503 +0000
-@@ -599,7 +599,7 @@
+--- a/bar/island/IslandDesktopPage.qml	2026-12-14 07:02:31.342854221 +0000
++++ b/bar/island/IslandDesktopPage.qml	2026-12-14 07:11:39.851969391 +0000
+@@ -603,7 +603,7 @@
                      iconSize: 22 * IrisStyle.density
                      color: IrisStyle.textTertiary
                  }
@@ -32,8 +32,8 @@ diff -ruN a/bar/island/IslandDesktopPage.qml b/bar/island/IslandDesktopPage.qml
                      anchors.centerIn: parent
                      icon: IrisPieces.appIcon(page.focusedWindow?.app_id ?? "")
 diff -ruN a/bar/island/IslandMediaPage.qml b/bar/island/IslandMediaPage.qml
---- a/bar/island/IslandMediaPage.qml	2026-12-13 04:07:41.806019638 +0000
-+++ b/bar/island/IslandMediaPage.qml	2026-12-13 21:28:20.423153690 +0000
+--- a/bar/island/IslandMediaPage.qml	2026-12-14 07:02:31.343504594 +0000
++++ b/bar/island/IslandMediaPage.qml	2026-12-14 07:11:39.852157991 +0000
 @@ -1,6 +1,7 @@
  pragma ComponentBehavior: Bound
  
@@ -42,7 +42,7 @@ diff -ruN a/bar/island/IslandMediaPage.qml b/bar/island/IslandMediaPage.qml
  import QtQuick.Layouts
  import QtQuick.Shapes
  import Quickshell
-@@ -160,6 +161,14 @@
+@@ -177,6 +178,14 @@
              decodeWidth: Math.round(26 * IrisStyle.density)
              decodeHeight: decodeWidth
              source: page.appIcon
@@ -58,9 +58,9 @@ diff -ruN a/bar/island/IslandMediaPage.qml b/bar/island/IslandMediaPage.qml
                  cursorShape: Qt.PointingHandCursor
                  onTapped: if (page.shownPlayer?.canRaise) page.shownPlayer.raise()
 diff -ruN a/bar/island/IslandWorkspaces.qml b/bar/island/IslandWorkspaces.qml
---- a/bar/island/IslandWorkspaces.qml	2026-12-13 04:07:41.808138787 +0000
-+++ b/bar/island/IslandWorkspaces.qml	2026-12-13 21:21:48.252273105 +0000
-@@ -95,7 +95,7 @@
+--- a/bar/island/IslandWorkspaces.qml	2026-12-14 07:02:31.344348025 +0000
++++ b/bar/island/IslandWorkspaces.qml	2026-12-14 07:11:39.852286031 +0000
+@@ -112,7 +112,7 @@
                              iconSize: 22 * strip.d
                              color: IrisStyle.textTertiary
                          }
@@ -69,7 +69,7 @@ diff -ruN a/bar/island/IslandWorkspaces.qml b/bar/island/IslandWorkspaces.qml
                              visible: card.apps.length === 1
                              anchors.centerIn: parent
                              icon: IrisPieces.appIcon(card.apps[0] ?? "")
-@@ -109,7 +109,7 @@
+@@ -126,7 +126,7 @@
                              spacing: Math.round(2 * strip.d)
                              Repeater {
                                  model: card.apps.length > 1 ? card.apps : []
@@ -79,8 +79,8 @@ diff -ruN a/bar/island/IslandWorkspaces.qml b/bar/island/IslandWorkspaces.qml
                                      icon: IrisPieces.appIcon(modelData)
                                      fallback: "application-x-executable"
 diff -ruN a/closeConfirm/IrisCloseConfirmContent.qml b/closeConfirm/IrisCloseConfirmContent.qml
---- a/closeConfirm/IrisCloseConfirmContent.qml	2026-12-13 04:07:41.820044084 +0000
-+++ b/closeConfirm/IrisCloseConfirmContent.qml	2026-12-13 21:21:48.236557148 +0000
+--- a/closeConfirm/IrisCloseConfirmContent.qml	2026-12-14 07:02:31.349232502 +0000
++++ b/closeConfirm/IrisCloseConfirmContent.qml	2026-12-14 07:11:39.852394693 +0000
 @@ -64,7 +64,7 @@
              anchors.rightMargin: 20 * IrisStyle.density
              spacing: 0
@@ -92,7 +92,7 @@ diff -ruN a/closeConfirm/IrisCloseConfirmContent.qml b/closeConfirm/IrisCloseCon
                  fallback: "application-x-executable"
 diff -ruN a/components/IrisAppIcon.qml b/components/IrisAppIcon.qml
 --- a/components/IrisAppIcon.qml	1970-01-01 00:00:00.000000000 +0000
-+++ b/components/IrisAppIcon.qml	2026-12-13 21:24:21.678044516 +0000
++++ b/components/IrisAppIcon.qml	2026-12-14 07:11:39.852480794 +0000
 @@ -0,0 +1,36 @@
 +pragma ComponentBehavior: Bound
 +
@@ -131,9 +131,9 @@ diff -ruN a/components/IrisAppIcon.qml b/components/IrisAppIcon.qml
 +    }
 +}
 diff -ruN a/components/IrisArtwork.qml b/components/IrisArtwork.qml
---- a/components/IrisArtwork.qml	2026-12-13 04:07:41.820518732 +0000
-+++ b/components/IrisArtwork.qml	2026-12-13 21:24:21.700701777 +0000
-@@ -54,6 +54,14 @@
+--- a/components/IrisArtwork.qml	2026-12-14 07:02:31.349444371 +0000
++++ b/components/IrisArtwork.qml	2026-12-14 07:11:39.852566121 +0000
+@@ -78,6 +78,14 @@
          visible: root.bare && root.appIcon.length > 0
          implicitSize: Math.round(root.width * 0.62)
          source: root.appIcon.length > 0 ? Quickshell.iconPath(root.appIcon, "audio-x-generic") : ""
@@ -146,11 +146,11 @@ diff -ruN a/components/IrisArtwork.qml b/components/IrisArtwork.qml
 +            colorizationColor: IrisStyle.text
 +        }
      }
-     MaterialSymbol {
-         anchors.centerIn: parent
+     readonly property bool missing: root.bare && root.appIcon.length === 0
+     readonly property bool fullMark: Math.min(width, height) >= 64 * IrisStyle.density
 diff -ruN a/components/IrisBubbleFace.qml b/components/IrisBubbleFace.qml
---- a/components/IrisBubbleFace.qml	2026-12-13 04:07:41.821323963 +0000
-+++ b/components/IrisBubbleFace.qml	2026-12-13 21:21:48.312280403 +0000
+--- a/components/IrisBubbleFace.qml	2026-12-14 07:02:31.350117578 +0000
++++ b/components/IrisBubbleFace.qml	2026-12-14 07:11:39.852745339 +0000
 @@ -470,7 +470,7 @@
          Component {
              id: appBody
@@ -161,9 +161,9 @@ diff -ruN a/components/IrisBubbleFace.qml b/components/IrisBubbleFace.qml
                      anchors.centerIn: parent
                      icon: IrisPieces.appIcon(root.appId)
 diff -ruN a/components/IrisColumnStrip.qml b/components/IrisColumnStrip.qml
---- a/components/IrisColumnStrip.qml	2026-12-13 04:07:41.824205705 +0000
-+++ b/components/IrisColumnStrip.qml	2026-12-13 21:21:48.303877230 +0000
-@@ -161,7 +161,7 @@
+--- a/components/IrisColumnStrip.qml	2026-12-14 07:02:31.351315856 +0000
++++ b/components/IrisColumnStrip.qml	2026-12-14 07:11:39.852925396 +0000
+@@ -168,7 +168,7 @@
                          Row {
                              anchors.centerIn: parent
                              spacing: Math.round(6 * root.d)
@@ -173,8 +173,8 @@ diff -ruN a/components/IrisColumnStrip.qml b/components/IrisColumnStrip.qml
                                  icon: IrisPieces.appIcon(String(tileTap.window.app_id ?? ""))
                                  fallback: "application-x-executable"
 diff -ruN a/components/IrisDesktopMenu.qml b/components/IrisDesktopMenu.qml
---- a/components/IrisDesktopMenu.qml	2026-12-13 04:07:41.826840569 +0000
-+++ b/components/IrisDesktopMenu.qml	2026-12-13 21:24:21.694044489 +0000
+--- a/components/IrisDesktopMenu.qml	2026-12-14 07:02:31.352030298 +0000
++++ b/components/IrisDesktopMenu.qml	2026-12-14 07:11:39.853061909 +0000
 @@ -1,6 +1,7 @@
  pragma ComponentBehavior: Bound
  
@@ -212,8 +212,8 @@ diff -ruN a/components/IrisDesktopMenu.qml b/components/IrisDesktopMenu.qml
                                      }
                                      IrisText {
 diff -ruN a/components/IrisNotificationIcon.qml b/components/IrisNotificationIcon.qml
---- a/components/IrisNotificationIcon.qml	2026-12-13 04:07:41.843335462 +0000
-+++ b/components/IrisNotificationIcon.qml	2026-12-13 21:24:21.682804182 +0000
+--- a/components/IrisNotificationIcon.qml	2026-12-14 07:02:31.358079667 +0000
++++ b/components/IrisNotificationIcon.qml	2026-12-14 07:11:39.853201236 +0000
 @@ -2,6 +2,7 @@
  
  import QtQuick
@@ -247,8 +247,8 @@ diff -ruN a/components/IrisNotificationIcon.qml b/components/IrisNotificationIco
          // A Design may print the notice's own mark (AIRISU: a pictogram plate); what it stands for stays the engine's.
          IrisSkin {
 diff -ruN a/components/IrisTrayIcon.qml b/components/IrisTrayIcon.qml
---- a/components/IrisTrayIcon.qml	2026-12-13 04:07:41.855958335 +0000
-+++ b/components/IrisTrayIcon.qml	2026-12-13 21:24:21.687138383 +0000
+--- a/components/IrisTrayIcon.qml	2026-12-14 07:02:31.362072670 +0000
++++ b/components/IrisTrayIcon.qml	2026-12-14 07:11:39.853313632 +0000
 @@ -5,13 +5,16 @@
  import Quickshell.Widgets
  import qs.modules.iris.style
@@ -273,20 +273,20 @@ diff -ruN a/components/IrisTrayIcon.qml b/components/IrisTrayIcon.qml
 +    }
  }
 diff -ruN a/components/qmldir b/components/qmldir
---- a/components/qmldir	2026-12-13 04:07:41.859046512 +0000
-+++ b/components/qmldir	2026-12-13 21:21:47.843972892 +0000
-@@ -8,6 +8,7 @@
- IrisSlider 1.0 IrisSlider.qml
- IrisField 1.0 IrisField.qml
+--- a/components/qmldir	2026-12-14 07:02:31.363335026 +0000
++++ b/components/qmldir	2026-12-14 07:11:46.993537160 +0000
+@@ -11,6 +11,7 @@
  IrisArtwork 1.0 IrisArtwork.qml
+ IrisLight 1.0 IrisLight.qml
+ IrisEmpty 1.0 IrisEmpty.qml
 +IrisAppIcon 1.0 IrisAppIcon.qml
  IrisMarquee 1.0 IrisMarquee.qml
  IrisMediaCard 1.0 IrisMediaCard.qml
  IrisPlayerChips 1.0 IrisPlayerChips.qml
 diff -ruN a/dock/IrisDock.qml b/dock/IrisDock.qml
---- a/dock/IrisDock.qml	2026-12-13 04:07:41.870550024 +0000
-+++ b/dock/IrisDock.qml	2026-12-13 21:21:48.271168318 +0000
-@@ -900,7 +900,7 @@
+--- a/dock/IrisDock.qml	2026-12-14 07:02:31.367171110 +0000
++++ b/dock/IrisDock.qml	2026-12-14 07:11:39.853623741 +0000
+@@ -904,7 +904,7 @@
                                          void (host?.x + host?.y + host?.width + host?.height + appButton.x + appButton.y + appButton.width + appButton.height)
                                          return host ? host.mapToItem(appSlot, appButton.iconCentre.x, appButton.iconCentre.y) : Qt.point(appSlot.width / 2, appSlot.height / 2)
                                      }
@@ -295,7 +295,7 @@ diff -ruN a/dock/IrisDock.qml b/dock/IrisDock.qml
                                          id: appIcon
                                          property real hoverLift: !root.magnify && (appButton.hovered || appSlot.held) && !appButton.skinned ? 2 * root.d : 0
                                          Behavior on hoverLift { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
-@@ -918,7 +918,7 @@
+@@ -922,7 +922,7 @@
                                          // The bubble leaves from and lands on this very square: a swap, no fade, or the slot blinks empty.
                                          opacity: appSlot.carried ? 0 : 1
                                      }
@@ -304,7 +304,7 @@ diff -ruN a/dock/IrisDock.qml b/dock/IrisDock.qml
                                          id: largeIcon
                                          visible: root.magnify && appSlot.grow > 0.02
                                          width: iconSize
-@@ -1288,7 +1288,7 @@
+@@ -1292,7 +1292,7 @@
                                  Layout.leftMargin: 6 * root.d
                                  Layout.rightMargin: 2 * root.d
                                  spacing: 8 * root.d
@@ -313,7 +313,7 @@ diff -ruN a/dock/IrisDock.qml b/dock/IrisDock.qml
                                      icon: IrisPieces.appIcon(menu.app?.appId ?? "")
                                      fallback: "application-x-executable"
                                      iconSize: Math.round(18 * root.d)
-@@ -1417,7 +1417,7 @@
+@@ -1421,7 +1421,7 @@
                                                          }
                                                      }
                                                  }
@@ -323,9 +323,9 @@ diff -ruN a/dock/IrisDock.qml b/dock/IrisDock.qml
                                                      anchors.verticalCenterOffset: Math.round(5 * root.d)
                                                      icon: IrisPieces.appIcon(menu.app?.appId ?? "")
 diff -ruN a/orbit/IrisOrbit.qml b/orbit/IrisOrbit.qml
---- a/orbit/IrisOrbit.qml	2026-12-13 04:07:41.990881392 +0000
-+++ b/orbit/IrisOrbit.qml	2026-12-13 21:21:48.203187900 +0000
-@@ -783,7 +783,7 @@
+--- a/orbit/IrisOrbit.qml	2026-12-14 07:02:31.403171464 +0000
++++ b/orbit/IrisOrbit.qml	2026-12-14 07:11:39.853913958 +0000
+@@ -781,7 +781,7 @@
                              Row {
                                  width: parent.width
                                  spacing: Math.round(6 * root.d)
@@ -335,8 +335,8 @@ diff -ruN a/orbit/IrisOrbit.qml b/orbit/IrisOrbit.qml
                                      icon: IrisPieces.appIcon(String(actions.subject?.app_id ?? ""))
                                      fallback: "application-x-executable"
 diff -ruN a/orbit/IrisOrbitThumb.qml b/orbit/IrisOrbitThumb.qml
---- a/orbit/IrisOrbitThumb.qml	2026-12-13 04:07:41.992400259 +0000
-+++ b/orbit/IrisOrbitThumb.qml	2026-12-13 21:21:48.198332571 +0000
+--- a/orbit/IrisOrbitThumb.qml	2026-12-14 07:02:31.404408802 +0000
++++ b/orbit/IrisOrbitThumb.qml	2026-12-14 07:11:39.854066410 +0000
 @@ -83,7 +83,7 @@
              active: IrisState.orbitOpen && root.previews
              opacity: root.minimised ? 0.55 : 1
@@ -365,9 +365,9 @@ diff -ruN a/orbit/IrisOrbitThumb.qml b/orbit/IrisOrbitThumb.qml
          x: Math.round((root.width - width) / 2)
          y: Math.round(root.height - height / 2)
 diff -ruN a/palette/IrisPalette.qml b/palette/IrisPalette.qml
---- a/palette/IrisPalette.qml	2026-12-13 04:07:41.996551592 +0000
-+++ b/palette/IrisPalette.qml	2026-12-13 21:21:48.164708950 +0000
-@@ -705,7 +705,7 @@
+--- a/palette/IrisPalette.qml	2026-12-14 07:02:31.405171484 +0000
++++ b/palette/IrisPalette.qml	2026-12-14 07:11:49.575913836 +0000
+@@ -707,7 +707,7 @@
                                              opacity: tile.chosen ? 1 : 0
                                              Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
                                          }
@@ -376,18 +376,18 @@ diff -ruN a/palette/IrisPalette.qml b/palette/IrisPalette.qml
                                              id: tileIcon
                                              anchors.horizontalCenter: parent.horizontalCenter
                                              y: 12 * stage.d
-@@ -1099,7 +1099,7 @@
-                                                         Loader {
-                                                             anchors.fill: parent
-                                                             active: result.modelData?.iconType === LauncherSearchResult.IconType.System
--                                                            sourceComponent: SmartAppIcon {
-+                                                            sourceComponent: IrisAppIcon {
-                                                                 icon: result.modelData?.iconName ?? "application-x-executable"
-                                                                 fallback: "application-x-executable"
-                                                                 iconSize: lead.size
+@@ -1123,7 +1123,7 @@
+                                                     Loader {
+                                                         anchors.fill: parent
+                                                         active: result.modelData?.iconType === LauncherSearchResult.IconType.System
+-                                                        sourceComponent: SmartAppIcon {
++                                                        sourceComponent: IrisAppIcon {
+                                                             icon: result.modelData?.iconName ?? "application-x-executable"
+                                                             fallback: "application-x-executable"
+                                                             iconSize: lead.size
 diff -ruN a/preview/IrisScreenPreview.qml b/preview/IrisScreenPreview.qml
---- a/preview/IrisScreenPreview.qml	2026-12-13 04:07:42.003606575 +0000
-+++ b/preview/IrisScreenPreview.qml	2026-12-13 21:21:48.227389635 +0000
+--- a/preview/IrisScreenPreview.qml	2026-12-14 07:02:31.408149928 +0000
++++ b/preview/IrisScreenPreview.qml	2026-12-14 07:11:39.854474768 +0000
 @@ -472,7 +472,7 @@
                  // toplevel that closed meanwhile (closing the Settings window crashed the shell, 2026-10-21).
                  Repeater {
@@ -398,8 +398,8 @@ diff -ruN a/preview/IrisScreenPreview.qml b/preview/IrisScreenPreview.qml
                          icon: IrisPieces.appIcon(modelData)
                          fallback: "application-x-executable"
 diff -ruN a/preview/IrisTargetPreview.qml b/preview/IrisTargetPreview.qml
---- a/preview/IrisTargetPreview.qml	2026-12-13 04:07:42.006885729 +0000
-+++ b/preview/IrisTargetPreview.qml	2026-12-13 21:21:48.232027906 +0000
+--- a/preview/IrisTargetPreview.qml	2026-12-14 07:02:31.408480373 +0000
++++ b/preview/IrisTargetPreview.qml	2026-12-14 07:11:39.854594903 +0000
 @@ -243,7 +243,7 @@
                          required property var modelData
                          width: dockPlate.parent.icon
@@ -410,8 +410,8 @@ diff -ruN a/preview/IrisTargetPreview.qml b/preview/IrisTargetPreview.qml
                  }
              }
 diff -ruN a/preview/scenes/CardsScene.qml b/preview/scenes/CardsScene.qml
---- a/preview/scenes/CardsScene.qml	2026-12-13 04:07:42.015352889 +0000
-+++ b/preview/scenes/CardsScene.qml	2026-12-13 21:21:48.219911133 +0000
+--- a/preview/scenes/CardsScene.qml	2026-12-14 07:02:31.411171543 +0000
++++ b/preview/scenes/CardsScene.qml	2026-12-14 07:11:39.854689303 +0000
 @@ -85,7 +85,7 @@
                      required property int index
                      Layout.fillWidth: true
@@ -422,8 +422,8 @@ diff -ruN a/preview/scenes/CardsScene.qml b/preview/scenes/CardsScene.qml
                  }
              }
 diff -ruN a/preview/scenes/DockScene.qml b/preview/scenes/DockScene.qml
---- a/preview/scenes/DockScene.qml	2026-12-13 04:07:42.018972104 +0000
-+++ b/preview/scenes/DockScene.qml	2026-12-13 21:21:48.211671377 +0000
+--- a/preview/scenes/DockScene.qml	2026-12-14 07:02:31.411910312 +0000
++++ b/preview/scenes/DockScene.qml	2026-12-14 07:11:39.854782214 +0000
 @@ -219,7 +219,7 @@
                      color: IrisStyle.fill
                      MaterialSymbol { anchors.centerIn: parent; text: "apps"; iconSize: Math.round(dockRoot.icon * 0.5); color: IrisStyle.text }
@@ -434,8 +434,8 @@ diff -ruN a/preview/scenes/DockScene.qml b/preview/scenes/DockScene.qml
                      visible: dockIcon.modelData.launcher !== true
                      implicitSize: parent.width
 diff -ruN a/preview/scenes/SpotlightScene.qml b/preview/scenes/SpotlightScene.qml
---- a/preview/scenes/SpotlightScene.qml	2026-12-13 04:07:42.039935319 +0000
-+++ b/preview/scenes/SpotlightScene.qml	2026-12-13 21:21:48.216209909 +0000
+--- a/preview/scenes/SpotlightScene.qml	2026-12-14 07:02:31.416815111 +0000
++++ b/preview/scenes/SpotlightScene.qml	2026-12-14 07:11:39.854887361 +0000
 @@ -130,7 +130,7 @@
                                  font.pixelSize: Math.round((IrisStyle.typeMeta) / Math.max(1, IrisStyle.typeScale))
                                  font.weight: IrisStyle.weight(Font.DemiBold)
@@ -446,8 +446,8 @@ diff -ruN a/preview/scenes/SpotlightScene.qml b/preview/scenes/SpotlightScene.qm
                                  Layout.fillWidth: true
                                  text: DesktopEntries.heuristicLookup(hit.app?.appId ?? "")?.name ?? String(hit.app?.appId ?? Translation.tr("Result"))
 diff -ruN a/preview/scenes/TrayScene.qml b/preview/scenes/TrayScene.qml
---- a/preview/scenes/TrayScene.qml	2026-12-13 04:07:42.043329358 +0000
-+++ b/preview/scenes/TrayScene.qml	2026-12-13 21:22:08.628028704 +0000
+--- a/preview/scenes/TrayScene.qml	2026-12-14 07:02:31.417171602 +0000
++++ b/preview/scenes/TrayScene.qml	2026-12-14 07:11:39.854975142 +0000
 @@ -45,7 +45,7 @@
                          width: Math.round(48 * trayRoot.d); height: width
                          radius: IrisStyle.iconRadius(width)
@@ -458,8 +458,8 @@ diff -ruN a/preview/scenes/TrayScene.qml b/preview/scenes/TrayScene.qml
                      IrisText {
                          visible: trayRoot.labels
 diff -ruN a/settings/IrisAutostartList.qml b/settings/IrisAutostartList.qml
---- a/settings/IrisAutostartList.qml	2026-12-13 04:07:42.102497248 +0000
-+++ b/settings/IrisAutostartList.qml	2026-12-13 21:27:33.224431800 +0000
+--- a/settings/IrisAutostartList.qml	2026-12-14 07:02:31.432370664 +0000
++++ b/settings/IrisAutostartList.qml	2026-12-14 07:11:39.855074014 +0000
 @@ -1,6 +1,7 @@
  pragma ComponentBehavior: Bound
  
@@ -497,8 +497,8 @@ diff -ruN a/settings/IrisAutostartList.qml b/settings/IrisAutostartList.qml
              MaterialSymbol {
                  anchors.centerIn: parent
 diff -ruN a/settings/IrisDockPinned.qml b/settings/IrisDockPinned.qml
---- a/settings/IrisDockPinned.qml	2026-12-13 04:07:42.108942574 +0000
-+++ b/settings/IrisDockPinned.qml	2026-12-13 21:27:33.202197896 +0000
+--- a/settings/IrisDockPinned.qml	2026-12-14 07:02:31.434236077 +0000
++++ b/settings/IrisDockPinned.qml	2026-12-14 07:11:39.855184580 +0000
 @@ -1,6 +1,7 @@
  pragma ComponentBehavior: Bound
  
@@ -507,7 +507,7 @@ diff -ruN a/settings/IrisDockPinned.qml b/settings/IrisDockPinned.qml
  import Quickshell
  import qs.services
  import qs.modules.common
-@@ -153,6 +154,13 @@
+@@ -151,6 +152,13 @@
                  source: row.who.icon
                  fillMode: Image.PreserveAspectFit
                  opacity: row.who.installed ? 1 : 0.45
@@ -522,8 +522,8 @@ diff -ruN a/settings/IrisDockPinned.qml b/settings/IrisDockPinned.qml
              IrisText {
                  anchors.left: mark.right
 diff -ruN a/settings/IrisNotificationApps.qml b/settings/IrisNotificationApps.qml
---- a/settings/IrisNotificationApps.qml	2026-12-13 04:07:42.117421942 +0000
-+++ b/settings/IrisNotificationApps.qml	2026-12-13 21:27:33.195231321 +0000
+--- a/settings/IrisNotificationApps.qml	2026-12-14 07:02:31.438212504 +0000
++++ b/settings/IrisNotificationApps.qml	2026-12-14 07:11:39.855305652 +0000
 @@ -1,6 +1,7 @@
  pragma ComponentBehavior: Bound
  
@@ -547,8 +547,8 @@ diff -ruN a/settings/IrisNotificationApps.qml b/settings/IrisNotificationApps.qm
              ColumnLayout {
                  anchors.left: mark.right
 diff -ruN a/settings/IrisSoundApps.qml b/settings/IrisSoundApps.qml
---- a/settings/IrisSoundApps.qml	2026-12-13 04:07:42.170567295 +0000
-+++ b/settings/IrisSoundApps.qml	2026-12-13 21:27:33.209576010 +0000
+--- a/settings/IrisSoundApps.qml	2026-12-14 07:02:31.448826051 +0000
++++ b/settings/IrisSoundApps.qml	2026-12-14 07:11:39.855432220 +0000
 @@ -1,6 +1,7 @@
  pragma ComponentBehavior: Bound
  
@@ -572,8 +572,8 @@ diff -ruN a/settings/IrisSoundApps.qml b/settings/IrisSoundApps.qml
              IrisText {
                  anchors.left: mark.right
 diff -ruN a/settings/IrisWindowRuleSketch.qml b/settings/IrisWindowRuleSketch.qml
---- a/settings/IrisWindowRuleSketch.qml	2026-12-13 04:07:42.186022284 +0000
-+++ b/settings/IrisWindowRuleSketch.qml	2026-12-13 21:28:05.281341475 +0000
+--- a/settings/IrisWindowRuleSketch.qml	2026-12-14 07:02:31.450222503 +0000
++++ b/settings/IrisWindowRuleSketch.qml	2026-12-14 07:11:39.855524065 +0000
 @@ -1,6 +1,7 @@
  pragma ComponentBehavior: Bound
  
@@ -597,8 +597,8 @@ diff -ruN a/settings/IrisWindowRuleSketch.qml b/settings/IrisWindowRuleSketch.qm
              }
  
 diff -ruN a/settings/IrisWindowRules.qml b/settings/IrisWindowRules.qml
---- a/settings/IrisWindowRules.qml	2026-12-13 04:07:42.187155786 +0000
-+++ b/settings/IrisWindowRules.qml	2026-12-13 21:27:33.217600013 +0000
+--- a/settings/IrisWindowRules.qml	2026-12-14 07:02:31.450288919 +0000
++++ b/settings/IrisWindowRules.qml	2026-12-14 07:11:39.855627165 +0000
 @@ -1,6 +1,7 @@
  pragma ComponentBehavior: Bound
  
@@ -622,8 +622,8 @@ diff -ruN a/settings/IrisWindowRules.qml b/settings/IrisWindowRules.qml
              MaterialSymbol {
                  anchors.centerIn: parent
 diff -ruN a/sidebar/IrisSidebarSection.qml b/sidebar/IrisSidebarSection.qml
---- a/sidebar/IrisSidebarSection.qml	2026-12-13 04:07:42.206413563 +0000
-+++ b/sidebar/IrisSidebarSection.qml	2026-12-13 21:27:42.449345335 +0000
+--- a/sidebar/IrisSidebarSection.qml	2026-12-14 07:02:31.453243461 +0000
++++ b/sidebar/IrisSidebarSection.qml	2026-12-14 07:11:39.855801234 +0000
 @@ -1,6 +1,7 @@
  pragma ComponentBehavior: Bound
  
@@ -632,7 +632,7 @@ diff -ruN a/sidebar/IrisSidebarSection.qml b/sidebar/IrisSidebarSection.qml
  import QtQuick.Controls as QQC
  import QtQuick.Controls
  import QtQuick.Layouts
-@@ -1342,6 +1343,13 @@
+@@ -1297,6 +1298,13 @@
                              width: Math.round(22 * root.d)
                              height: width
                              source: modelData ? MprisController.streamIconSource(modelData, "audio-x-generic") : ""
@@ -646,7 +646,7 @@ diff -ruN a/sidebar/IrisSidebarSection.qml b/sidebar/IrisSidebarSection.qml
                          }
                      }
                  }
-@@ -1360,6 +1368,13 @@
+@@ -1315,6 +1323,13 @@
                          Layout.preferredHeight: Layout.preferredWidth
                          source: stream.modelData ? MprisController.streamIconSource(stream.modelData, "audio-x-generic") : ""
                          opacity: stream.muted ? 0.45 : 1
@@ -661,8 +661,8 @@ diff -ruN a/sidebar/IrisSidebarSection.qml b/sidebar/IrisSidebarSection.qml
                      ColumnLayout {
                          Layout.fillWidth: true
 diff -ruN a/widgets/IrisScreenTimeFace.qml b/widgets/IrisScreenTimeFace.qml
---- a/widgets/IrisScreenTimeFace.qml	2026-12-13 04:07:42.594920312 +0000
-+++ b/widgets/IrisScreenTimeFace.qml	2026-12-13 21:21:52.579353026 +0000
+--- a/widgets/IrisScreenTimeFace.qml	2026-12-14 07:02:31.519099094 +0000
++++ b/widgets/IrisScreenTimeFace.qml	2026-12-14 07:11:39.856002342 +0000
 @@ -8,6 +8,7 @@
  import qs.modules.common
  import qs.modules.common.widgets
@@ -681,8 +681,8 @@ diff -ruN a/widgets/IrisScreenTimeFace.qml b/widgets/IrisScreenTimeFace.qml
          implicitSize: root.dp(root.small ? 22 : 20)
          icon: IrisPieces.appIcon(String(app?.originalId ?? app?.id ?? ""))
 diff -ruN a/widgets/NowPlayingPrism.qml b/widgets/NowPlayingPrism.qml
---- a/widgets/NowPlayingPrism.qml	2026-12-13 04:07:42.630559474 +0000
-+++ b/widgets/NowPlayingPrism.qml	2026-12-13 21:28:20.423153690 +0000
+--- a/widgets/NowPlayingPrism.qml	2026-12-14 07:02:31.521853772 +0000
++++ b/widgets/NowPlayingPrism.qml	2026-12-14 07:11:39.856129716 +0000
 @@ -1,6 +1,7 @@
  pragma ComponentBehavior: Bound
  
@@ -706,8 +706,8 @@ diff -ruN a/widgets/NowPlayingPrism.qml b/widgets/NowPlayingPrism.qml
          Rectangle {
              anchors.fill: parent
 diff -ruN a/widgets/prism/PrismScreenTime.qml b/widgets/prism/PrismScreenTime.qml
---- a/widgets/prism/PrismScreenTime.qml	2026-12-13 04:07:42.662768587 +0000
-+++ b/widgets/prism/PrismScreenTime.qml	2026-12-13 21:21:52.586955873 +0000
+--- a/widgets/prism/PrismScreenTime.qml	2026-12-14 07:02:31.525872042 +0000
++++ b/widgets/prism/PrismScreenTime.qml	2026-12-14 07:11:39.856255770 +0000
 @@ -4,6 +4,7 @@
  import qs.services
  import qs.modules.common.widgets
