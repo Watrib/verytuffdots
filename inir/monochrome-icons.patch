@@ -131,9 +131,9 @@ diff -ruN a/components/IrisAppIcon.qml b/components/IrisAppIcon.qml
 +    }
 +}
 diff -ruN a/components/IrisArtwork.qml b/components/IrisArtwork.qml
---- a/components/IrisArtwork.qml	2026-12-14 07:02:31.349444371 +0000
-+++ b/components/IrisArtwork.qml	2026-12-14 07:11:39.852566121 +0000
-@@ -78,6 +78,14 @@
+--- a/components/IrisArtwork.qml	2026-12-14 07:17:03.333721926 +0000
++++ b/components/IrisArtwork.qml	2026-12-14 07:17:03.336748273 +0000
+@@ -79,6 +79,14 @@
          visible: root.bare && root.appIcon.length > 0
          implicitSize: Math.round(root.width * 0.62)
          source: root.appIcon.length > 0 ? Quickshell.iconPath(root.appIcon, "audio-x-generic") : ""
